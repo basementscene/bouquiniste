@@ -1,0 +1,55 @@
+# This repo is public. When in doubt, ignore it.
+
+# --- Shop data: never commit real files ---
+data/
+*.csv
+*.xls
+*.xlsx
+# Synthetic test files are the only exceptions
+!tests/fixtures/**/*.csv
+!tests/fixtures/**/*.xlsx
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+secrets/
+# OAuth client and token files (Gmail)
+client_secret*.json
+credentials*.json
+token*.json
+# GCP service account keys
+*service-account*.json
+*service_account*.json
+*.pem
+*.key
+
+# --- Terraform: state can contain secrets in plain text ---
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+# .terraform.lock.hcl is NOT ignored: it pins provider versions
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+dist/
+*.egg-info/
+
+# --- dbt ---
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+
+# --- Local tools ---
+.DS_Store
+.vscode/
+.idea/
+.claude/settings.local.json
