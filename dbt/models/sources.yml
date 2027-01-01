@@ -1,0 +1,9 @@
+sources:
+  - name: bronze
+    schema: "{{ target.name }}_bronze"
+    tables:
+      - name: listings
+        config:
+          meta:
+            dagster:
+              asset_key: [bronze_listings]
