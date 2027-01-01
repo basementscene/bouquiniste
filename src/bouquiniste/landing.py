@@ -21,14 +21,19 @@ def hash_content(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 
 
-def open_bucket(name: str, service_account: str) -> storage.Bucket:
-    """Open a bucket with the pipeline's limited permissions instead of the user's own."""
-    user, project = google.auth.default()
-    credentials = impersonated_credentials.Credentials(
+def pipeline_credentials(service_account: str, scope: str) -> impersonated_credentials.Credentials:
+    """Act with the pipeline's limited permissions instead of the user's own."""
+    user, _ = google.auth.default()
+    return impersonated_credentials.Credentials(
         source_credentials=user,
         target_principal=service_account,
-        target_scopes=["https://www.googleapis.com/auth/devstorage.read_write"],
+        target_scopes=[f"https://www.googleapis.com/auth/{scope}"],
     )
+
+
+def open_bucket(name: str, service_account: str) -> storage.Bucket:
+    credentials = pipeline_credentials(service_account, "devstorage.read_write")
+    _, project = google.auth.default()
     return storage.Client(project=project, credentials=credentials).bucket(name)
 
 
