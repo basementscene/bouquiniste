@@ -43,6 +43,10 @@ __pycache__/
 dist/
 *.egg-info/
 
+# --- Dagster: local run history ---
+.dagster/
+.tmp_dagster_home_*/
+
 # --- dbt ---
 dbt/target/
 dbt/dbt_packages/

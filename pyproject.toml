@@ -8,8 +8,10 @@ authors = [
 ]
 requires-python = "==3.13.*"
 dependencies = [
+    "dagster>=1.13.35",
     "google-api-python-client>=2.204.1",
     "google-auth-oauthlib>=1.6.0",
+    "google-cloud-storage>=3.18.2",
     "python-dotenv>=1.2.5",
 ]
 
@@ -22,9 +24,17 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "dagster-dg-cli>=1.13.35",
+    "dagster-webserver>=1.13.35",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]
+
+[tool.dg]
+directory_type = "project"
+
+[tool.dg.project]
+root_module = "bouquiniste"
 
 [tool.ruff]
 line-length = 100

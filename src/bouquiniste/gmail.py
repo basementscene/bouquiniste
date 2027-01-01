@@ -1,5 +1,7 @@
 """Reading catalog emails from Gmail."""
 
+import os
+from base64 import urlsafe_b64decode
 from dataclasses import dataclass
 from datetime import date, datetime
 from email.utils import parseaddr
@@ -10,7 +12,7 @@ from google.auth.exceptions import RefreshError
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
-from googleapiclient.discovery import build
+from googleapiclient.discovery import Resource, build
 
 from bouquiniste.catalogs import email_date
 
@@ -21,20 +23,37 @@ TIMEZONE = ZoneInfo("Europe/Lisbon")
 
 
 @dataclass
+class Attachment:
+    name: str
+    id: str | None
+
+
+@dataclass
 class Email:
+    id: str
     sent: date
-    attachments: list[str]
+    attachments: list[Attachment]
 
 
-def sign_in() -> Credentials:
+def read_inbox(allow_browser: bool) -> tuple[Resource, list[Email]]:
+    """Return the Gmail connection and the emails that may contain catalogs."""
+    messages = build("gmail", "v1", credentials=sign_in(allow_browser)).users().messages()
+    senders = [address.strip() for address in os.environ["CATALOG_SENDERS"].split(",")]
+    return messages, fetch_emails(messages, senders, os.environ["FORWARDER_ADDRESS"].strip())
+
+
+def sign_in(allow_browser: bool) -> Credentials:
     if TOKEN_FILE.exists():
         credentials = Credentials.from_authorized_user_file(TOKEN_FILE, SCOPES)
         try:
             credentials.refresh(Request())
             return credentials
         except RefreshError:
-            print("The saved Gmail sign-in no longer works. Opening the browser.")
+            print("The saved Gmail sign-in no longer works.")
 
+    # A scheduled run would wait forever for someone to use the browser
+    if not allow_browser:
+        raise RuntimeError("Sign in to Gmail first: uv run bouquiniste list-emails")
     flow = InstalledAppFlow.from_client_secrets_file(CLIENT_FILE, SCOPES)
     credentials = flow.run_local_server(port=0, prompt="consent")
     TOKEN_FILE.touch(mode=0o600)
@@ -42,10 +61,9 @@ def sign_in() -> Credentials:
     return credentials
 
 
-def fetch_emails(senders: list[str], forwarder: str) -> list[Email]:
-    """Return every email from the shop or the forwarder, without downloading attachments."""
+def fetch_emails(messages: Resource, senders: list[str], forwarder: str) -> list[Email]:
+    """Return emails from the shop or the forwarder, oldest first, without downloading files."""
     allowed = {address.lower() for address in [*senders, forwarder]}
-    messages = build("gmail", "v1", credentials=sign_in()).users().messages()
 
     emails = []
     request = messages.list(userId="me", q=f"from:({' OR '.join(allowed)})")
@@ -60,14 +78,21 @@ def fetch_emails(senders: list[str], forwarder: str) -> list[Email]:
                 continue
             arrived = datetime.fromtimestamp(int(message["internalDate"]) / 1000, TIMEZONE).date()
             sent = email_date(headers.get("subject", ""), arrived, sender == forwarder.lower())
-            emails.append(Email(sent, attachment_names(message["payload"])))
+            emails.append(Email(message["id"], sent, find_attachments(message["payload"])))
         request = messages.list_next(request, page)
-    return emails
+    return sorted(emails, key=lambda email: email.sent)
 
 
-def attachment_names(part: dict) -> list[str]:
-    """Return the filenames in an email, including those nested inside other parts."""
-    names = [part["filename"]] if part.get("filename") else []
+def find_attachments(part: dict) -> list[Attachment]:
+    """Return the files in an email, including those nested inside other parts."""
+    found = []
+    if part.get("filename"):
+        found.append(Attachment(part["filename"], part["body"].get("attachmentId")))
     for child in part.get("parts", []):
-        names += attachment_names(child)
-    return names
+        found += find_attachments(child)
+    return found
+
+
+def download(messages: Resource, email: Email, attachment: Attachment) -> bytes:
+    request = messages.attachments().get(userId="me", messageId=email.id, id=attachment.id)
+    return urlsafe_b64decode(request.execute()["data"])

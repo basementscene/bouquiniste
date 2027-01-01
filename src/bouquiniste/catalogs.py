@@ -16,19 +16,25 @@ def email_date(subject: str, arrived: date, is_forwarder: bool) -> date:
     return arrived
 
 
-def catalog_date(filename: str, sent: date) -> date:
-    """Return the date in a filename, or raise ValueError if it is missing or implausible."""
+def is_catalog(filename: str) -> bool:
+    return filename.lower().endswith(".xlsx")
+
+
+def catalog_date(filename: str) -> date:
+    """Return the date in a filename, or raise ValueError if there isn't a real one."""
     match = re.search(r"(?<!\d)\d{2}-\d{2}-\d{4}(?!\d)", filename)
     if not match:
         raise ValueError("no DD-MM-YYYY date in the filename")
     try:
-        day = datetime.strptime(match[0], "%d-%m-%Y").date()
+        return datetime.strptime(match[0], "%d-%m-%Y").date()
     except ValueError:
         raise ValueError(f"{match[0]} is not a real date") from None
 
+
+def check_age(day: date, sent: date) -> None:
+    """Raise ValueError if a catalog date doesn't fit the date of its email."""
     age = (sent - day).days
     if age < 0:
         raise ValueError(f"dated {day}, after its email")
     if age > MAX_AGE_DAYS:
         raise ValueError(f"dated {day}, {age} days before its email")
-    return day
