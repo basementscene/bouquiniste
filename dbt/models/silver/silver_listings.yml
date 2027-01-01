@@ -1,0 +1,12 @@
+models:
+  - name: silver_listings
+    description: One row per listing in each catalog, cleaned. Rows with no book are left out.
+    columns:
+      - name: year
+        description: Only when the shop wrote a plain four-digit year. Lists, ranges and estimates are in year_original.
+      - name: quantity
+        description: Only when the shop wrote a whole number.
+      - name: month_added
+        description: >
+          September 2024 means "September 2024 or earlier", because the shop seems to have used it
+          for everything it already had. Empty in the two oldest catalogs.

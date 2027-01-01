@@ -59,7 +59,7 @@ Based on two monthly files, received about two months apart (August and October 
 
 ## Consequences for the design
 1. **Raw to bronze** keeps the original Excel file, then converts `Sheet1` and its 7 known columns to Parquet, with every value as text. Later steps never touch Excel.
-2. **Silver** keeps the original `Ano` and adds parsed fields: first year, last year, edition, and whether it is estimated.
+2. **Silver** only converts values that are already plain: a four-digit year, a whole number, a month. Anything else is left empty. The original year and quantity are kept beside them.
 3. **Matching** uses normalised author, title and publisher. Year only helps to separate rows that share those three.
 4. **History** tracks quantity per title. A drop suggests a sale and a rise suggests a restock, but neither is certain.
 5. **Rows with no book** are counted and set aside, not loaded into the catalog.
@@ -72,5 +72,6 @@ The source can't be asked, so these are best guesses from the data. Each one sho
 |---|---|---|---|
 | What are the rows with no book? | Arrivals not catalogued yet. Set aside and counted | They always carry the latest month in the file | The catalog misses a few hundred copies at most |
 | Does a missing row mean sold? | Unknown. Call it "no longer listed", never "sold" | Some missing rows are removed duplicates | Nothing breaks, because we make no claim |
+| What does `Set.2024` in `Data Introd.` mean? | "September 2024 or earlier" | It is on 99% of the rows in the first catalog with this column | Some books look newer than they are |
 | What does a year list mean? | The years found among the copies, not one copy per year | The number of years equals the quantity in about half of these rows; it is lower in 37% and higher in 10% | Year filters may show a title for a year that is gone |
 | Is there an ID or price? | No. Titles get an ID generated from author, title and publisher | Neither is in the files | A corrected spelling looks like a new title, unless matching catches it |
