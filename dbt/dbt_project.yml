@@ -1,0 +1,14 @@
+name: bouquiniste
+profile: bouquiniste
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  bouquiniste:
+    +materialized: table
+    silver:
+      +schema: silver
+      +meta:
+        dagster:
+          group: silver
