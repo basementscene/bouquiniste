@@ -12,3 +12,8 @@ models:
       +meta:
         dagster:
           group: silver
+    gold:
+      +schema: gold
+      +meta:
+        dagster:
+          group: gold

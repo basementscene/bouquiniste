@@ -1,0 +1,16 @@
+models:
+  - name: gold_titles
+    description: >
+      One row per title, with the details from the last catalog that listed it. Includes titles that
+      are no longer listed.
+    columns:
+      - name: title_id
+        data_tests:
+          - unique
+          - not_null
+      - name: quantity
+        description: Copies in the last catalog that listed the title, added up over its rows.
+      - name: first_listed
+        description: The first catalog we have starts in September 2024, so older titles show that date.
+      - name: is_listed
+        description: Whether the title is in the latest catalog. False does not mean it was sold.
