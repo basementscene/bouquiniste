@@ -17,7 +17,9 @@ with cleaned as (
     from {{ source('bronze', 'listings') }}
 )
 
-select *
+select
+    {{ title_id() }} as title_id,
+    *
 from cleaned
 -- Rows with no book only have a quantity: probably arrivals not catalogued yet
 where coalesce(author, title, publisher) is not null

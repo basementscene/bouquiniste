@@ -2,6 +2,13 @@ models:
   - name: silver_listings
     description: One row per listing in each catalog, cleaned. Rows with no book are left out.
     columns:
+      - name: title_id
+        description: >
+          The same in every catalog for the same author, title and publisher. Capitals, accents and
+          punctuation are ignored. A corrected spelling gives a new ID. Several rows in one catalog
+          can share an ID.
+        data_tests:
+          - not_null
       - name: year
         description: Only when the shop wrote a plain four-digit year. Lists, ranges and estimates are in year_original.
       - name: quantity
