@@ -12,7 +12,7 @@ Based on two monthly files, received about two months apart (August and October 
 |---|---|
 | Format | Excel (`.xlsx`), not CSV |
 | Sheets | `Sheet1` holds the data; `Folha1` is empty |
-| Header | Row 1, identical in both files |
+| Header | Row 1, identical in all 20 files from September 2024 to December 2026, except that the two oldest have no `Data Introd.`. Their seventh column has no name and one stray value |
 | Size | About 55,000-57,000 rows, 5 MB |
 | Filename | Ends in a `DD-MM-YYYY` date |
 | Quirk | The sheet claims about 250 columns, but only the first 7 are used |
