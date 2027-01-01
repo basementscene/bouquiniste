@@ -6,11 +6,17 @@ readme = "README.md"
 authors = [
     { name = "basementscene", email = "32262816+basementscene@users.noreply.github.com" }
 ]
-requires-python = ">=3.13"
-dependencies = []
+requires-python = "==3.13.*"
+dependencies = [
+    "dagster>=1.13.35",
+    "google-api-python-client>=2.204.1",
+    "google-auth-oauthlib>=1.6.0",
+    "google-cloud-storage>=3.18.2",
+    "python-dotenv>=1.2.5",
+]
 
 [project.scripts]
-bouquiniste = "bouquiniste:main"
+bouquiniste = "bouquiniste.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
@@ -18,15 +24,23 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "dagster-dg-cli>=1.13.35",
+    "dagster-webserver>=1.13.35",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]
+
+[tool.dg]
+directory_type = "project"
+
+[tool.dg.project]
+root_module = "bouquiniste"
 
 [tool.ruff]
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+select = ["E", "F", "I", "UP", "B", "C90"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
